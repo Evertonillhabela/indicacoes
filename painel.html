@@ -57,6 +57,14 @@
     </div>
     <p class="sub">Aqui você aprova anúncios, edita os cartões e troca os sliders da página. Mudou aqui, mudou no site — sem republicar nada.</p>
 
+    <div class="card">
+      <h3>🔑 Minha senha do painel</h3>
+      <p class="meta">Se você entrou pelo convite do e-mail, defina aqui a sua senha para entrar direto nas próximas vezes.</p>
+      <label for="nova-senha">Nova senha</label>
+      <input id="nova-senha" type="password" autocomplete="new-password" placeholder="crie sua senha">
+      <button class="btn btn-ouro" onclick="salvarSenha()">Salvar minha senha</button>
+    </div>
+
     <div class="abas">
       <button id="aba-anuncios" class="ativo" onclick="mostrarAba('anuncios')">Anúncios</button>
       <button id="aba-sliders" onclick="mostrarAba('sliders')">Sliders</button>
@@ -141,6 +149,15 @@ function entrar(){
   });
 }
 function sair(){ sb.auth.signOut().then(function(){ location.reload(); }); }
+function salvarSenha(){
+  var s = document.getElementById('nova-senha').value;
+  if (!s || s.length < 6){ alert('A senha precisa ter pelo menos 6 caracteres.'); return; }
+  sb.auth.updateUser({ password: s }).then(function(r){
+    if (r.error){ alert('Não consegui salvar a senha agora. Tente de novo.'); return; }
+    document.getElementById('nova-senha').value = '';
+    alert('Senha salva! Nas próximas vezes, entre com seu e-mail e essa senha.');
+  });
+}
 function abrirPainel(){
   document.getElementById('tela-login').classList.add('oculto');
   document.getElementById('tela-painel').classList.remove('oculto');
