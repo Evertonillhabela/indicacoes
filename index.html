@@ -3,19 +3,31 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Indicações do Everton — Ilhabela</title>
-<meta name="description" content="Indicações do Everton em Ilhabela: guia de turismo Johny Aton (O Seu Guia Ilhabela) e passeio de Jeep com Samuel.">
+<title>Indicações do Everton — Turismo em Ilhabela</title>
+<meta name="description" content="Mini site de turismo do Everton em Ilhabela: hospedagem, passeios de Jeep, guia, lancha, jet ski, stand up paddle e terrenos. Indicações de confiança.">
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   body { font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; background:#0b1d26; color:#f2f5f6; }
-  .hero { background: linear-gradient(160deg, #0e3a4a 0%, #0b6e6e 55%, #0a4d68 100%); padding:44px 20px 30px; text-align:center; }
+  .slider { position:relative; height:320px; overflow:hidden; }
+  .slide { position:absolute; inset:0; opacity:0; transition:opacity 1.2s ease; }
+  .slide.ativo { opacity:1; }
+  .slide img { width:100%; height:100%; object-fit:cover; display:block; }
+  .slide .legenda { position:absolute; left:0; right:0; bottom:0; padding:38px 18px 14px; background:linear-gradient(transparent, rgba(4,20,28,.88)); font-size:15px; font-weight:600; }
+  .slide .legenda small { display:block; font-weight:400; opacity:.85; font-size:13px; }
+  .dots { position:absolute; right:14px; bottom:14px; display:flex; gap:6px; z-index:3; }
+  .dots span { width:9px; height:9px; border-radius:50%; background:rgba(255,255,255,.45); }
+  .dots span.ativo { background:#d4af37; }
+  .hero { background: linear-gradient(160deg, #0e3a4a 0%, #0b6e6e 55%, #0a4d68 100%); padding:26px 20px 24px; text-align:center; }
   .hero .selo { display:inline-block; border:1px solid #d4af37; color:#d4af37; border-radius:999px; padding:5px 14px; font-size:13px; letter-spacing:1px; text-transform:uppercase; }
-  .hero h1 { font-size:30px; margin:16px 0 8px; line-height:1.2; }
+  .hero h1 { font-size:29px; margin:12px 0 8px; line-height:1.2; }
   .hero p { font-size:16px; opacity:.92; max-width:520px; margin:0 auto; }
-  .wrap { max-width:560px; margin:0 auto; padding:20px 16px 40px; }
-  .card { background:#122c38; border:1px solid #1e4353; border-radius:18px; padding:22px 18px; margin-bottom:20px; }
+  .cats { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; padding:16px 14px 2px; max-width:620px; margin:0 auto; }
+  .cats a { color:#f2f5f6; text-decoration:none; background:#122c38; border:1px solid #2e5a6e; padding:9px 14px; border-radius:999px; font-size:14px; font-weight:600; }
+  .wrap { max-width:560px; margin:0 auto; padding:18px 16px 40px; }
+  h2.secao { font-size:20px; margin:22px 0 12px; color:#d4af37; }
+  .card { background:#122c38; border:1px solid #1e4353; border-radius:18px; padding:22px 18px; margin-bottom:16px; }
   .card .tag { display:inline-block; background:#d4af37; color:#0b1d26; font-weight:700; font-size:12px; border-radius:999px; padding:4px 12px; text-transform:uppercase; letter-spacing:.5px; }
-  .card h2 { font-size:23px; margin:12px 0 4px; }
+  .card h3 { font-size:22px; margin:12px 0 4px; }
   .card .sub { color:#bcd3da; font-size:15px; margin-bottom:6px; }
   .card .desc { font-size:15px; line-height:1.5; color:#e6eef0; margin:10px 0 16px; }
   .btn { display:block; text-align:center; text-decoration:none; font-weight:700; font-size:17px; padding:15px 14px; border-radius:12px; margin-top:10px; }
@@ -23,62 +35,142 @@
   .btn-ig { background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); color:#fff; }
   .btn-cat { background:#1e4353; color:#f2f5f6; border:1px solid #2e5a6e; }
   .btn-share { background:#d4af37; color:#0b1d26; border:none; width:100%; cursor:pointer; font-family:inherit; }
-  .quem { text-align:center; background:#0e2833; border:1px dashed #2e5a6e; border-radius:18px; padding:20px 18px; }
+  .vazio { border:1px dashed #2e5a6e; background:#0e2833; text-align:center; }
+  .vazio h3 { color:#bcd3da; }
+  .anuncie { background:linear-gradient(160deg,#123a2a,#0b6e4f); border:1px solid #1e7a57; border-radius:18px; padding:22px 18px; text-align:center; }
+  .anuncie h3 { font-size:22px; margin-bottom:8px; }
+  .anuncie p { font-size:15px; line-height:1.55; color:#dff2e8; }
+  .anuncie .passos { text-align:left; max-width:420px; margin:14px auto 6px; }
+  .anuncie .passos li { margin:7px 0; font-size:15px; }
+  .quem { text-align:center; background:#0e2833; border:1px dashed #2e5a6e; border-radius:18px; padding:20px 18px; margin-top:22px; }
   .quem h3 { font-size:18px; margin-bottom:6px; }
   .quem p { color:#bcd3da; font-size:15px; line-height:1.5; }
   .quem .nome { color:#d4af37; font-weight:700; }
-  footer { text-align:center; color:#7fa0ab; font-size:13px; padding:0 16px 30px; }
+  footer { text-align:center; color:#7fa0ab; font-size:13px; padding:0 16px 30px; line-height:1.6; }
 </style>
 </head>
 <body>
-  <div class="hero">
-    <span class="selo">Ilhabela • SP</span>
-    <h1>Indicações do Everton</h1>
-    <p>Pessoas da minha confiança para você aproveitar o melhor de Ilhabela. Chame direto no WhatsApp e fale que foi <strong>indicação do Everton</strong>.</p>
+
+  <div class="slider" id="slider">
+    <div class="slide ativo"><img src="ilhabela.jpg" alt="Vista aérea de Ilhabela"><div class="legenda">Ilhabela te espera<small>Praias, mar e natureza em um só lugar</small></div></div>
+    <div class="slide"><img src="castelhanos.jpg" alt="Praia de Castelhanos, Ilhabela"><div class="legenda">Castelhanos<small>Um dos passeios mais famosos da ilha</small></div></div>
+    <div class="slide"><img src="sup.jpg" alt="Stand up paddle no pôr do sol"><div class="legenda">Stand up paddle<small>Pra curtir o mar calmo da ilha</small></div></div>
+    <div class="slide"><img src="jetski.webp" alt="Jet ski na praia"><div class="legenda">Jet ski<small>Adrenalina na água</small></div></div>
+    <div class="dots" id="dots"></div>
   </div>
 
+  <div class="hero">
+    <span class="selo">Turismo • Ilhabela • SP</span>
+    <h1>Indicações do Everton</h1>
+    <p>Hospedagem, passeios e serviços de pessoas da minha confiança em Ilhabela. Chame direto no WhatsApp e fale que foi <strong>indicação do Everton</strong>.</p>
+  </div>
+
+  <nav class="cats">
+    <a href="#hospedagem">🏠 Hospedagem</a>
+    <a href="#jeep">🚙 Jeep</a>
+    <a href="#guia">🧭 Guia</a>
+    <a href="#lancha">🚤 Lancha</a>
+    <a href="#jetski">🌊 Jet Ski &amp; SUP</a>
+    <a href="#terrenos">🏝️ Terrenos</a>
+    <a href="#anuncie">📣 Anuncie aqui</a>
+  </nav>
+
   <div class="wrap">
+
+    <h2 class="secao" id="hospedagem">🏠 Hospedagem — casas, suítes e chalés</h2>
+    <div class="card">
+      <span class="tag">Hospedagem</span>
+      <h3>ClauMar Suítes</h3>
+      <div class="sub">Barra Velha • pertinho da balsa • @claumar_ilhabela</div>
+      <p class="desc">Suítes, flats, chalés e casa para casais, famílias e grupos, a menos de 2 minutos da balsa. Chame no WhatsApp para datas e valores.</p>
+      <a class="btn btn-wa" href="https://wa.me/5512997476379?text=Ol%C3%A1!%20Vim%20por%20indica%C3%A7%C3%A3o%20do%20Everton%20Ara%C3%BAjo.%20Ele%20me%20indicou%20a%20ClauMar%20Su%C3%ADtes%20para%20hospedagem%20em%20Ilhabela%20e%20queria%20saber%20sobre%20datas%20e%20valores.%0A%0AContato%20do%20Everton%3A%20(35)%2099887-4173">Chamar a ClauMar no WhatsApp</a>
+      <a class="btn btn-ig" href="https://www.instagram.com/claumar_ilhabela/">Ver o Instagram da ClauMar</a>
+    </div>
+    <div class="card vazio">
+      <h3>Seu chalé ou suíte aqui</h3>
+      <p class="desc">Tem hospedagem em Ilhabela e quer divulgar nesta página? Veja o “Anuncie aqui” no final.</p>
+      <a class="btn btn-cat" href="#anuncie">Quero anunciar</a>
+    </div>
+
+    <h2 class="secao" id="jeep">🚙 Passeios de Jeep</h2>
+    <div class="card">
+      <span class="tag">Passeio de Jeep</span>
+      <h3>Samuel</h3>
+      <div class="sub">Ilhatour Turismo • @ilhatour_</div>
+      <p class="desc">Passeios de Jeep pela ilha, incluindo Castelhanos e as praias do outro lado. Chame no WhatsApp para valores e disponibilidade, veja o catálogo ou o Instagram da Ilhatour.</p>
+      <a class="btn btn-wa" href="https://wa.me/5512997451133?text=Ol%C3%A1%2C%20Samuel!%20Vim%20por%20indica%C3%A7%C3%A3o%20do%20Everton%20Ara%C3%BAjo.%20Ele%20me%20indicou%20voc%C3%AA%20para%20passeio%20de%20Jeep%20aqui%20em%20Ilhabela%20e%20queria%20saber%20mais%20sobre%20os%20passeios%2C%20valores%20e%20disponibilidade.%0A%0AContato%20do%20Everton%3A%20(35)%2099887-4173">Chamar o Samuel no WhatsApp</a>
+      <a class="btn btn-cat" href="https://wa.me/c/5512997451133">Ver o catálogo de passeios</a>
+      <a class="btn btn-ig" href="https://www.instagram.com/ilhatour_/">Ver o Instagram da Ilhatour</a>
+    </div>
+
+    <h2 class="secao" id="guia">🧭 Guia de turismo</h2>
     <div class="card">
       <span class="tag">Guia de turismo</span>
-      <h2>Johny Aton</h2>
+      <h3>Johny Aton</h3>
       <div class="sub">O Seu Guia Ilhabela • @oseuguiailhabela</div>
       <p class="desc">Guia nativo de Ilhabela: passeios guiados, praias, trilhas e cachoeiras, com fotos e vídeos da sua experiência. Veja o trabalho dele no Instagram e chame no WhatsApp.</p>
       <a class="btn btn-wa" href="https://wa.me/5512992586573?text=Ol%C3%A1%2C%20Johny!%20Vim%20por%20indica%C3%A7%C3%A3o%20do%20Everton%20Ara%C3%BAjo.%20Ele%20me%20indicou%20voc%C3%AA%20como%20guia%20em%20Ilhabela%20e%20queria%20saber%20mais%20sobre%20os%20passeios.%0A%0AContato%20do%20Everton%3A%20(35)%2099887-4173">Chamar o Johny no WhatsApp</a>
       <a class="btn btn-ig" href="https://www.instagram.com/oseuguiailhabela/">Ver o Instagram dele</a>
     </div>
 
-    <div class="card">
-      <span class="tag">Passeio de Jeep</span>
-      <h2>Samuel</h2>
-      <div class="sub">Ilhatour Turismo • @ilhatour_</div>
-      <p class="desc">Passeios de Jeep pela ilha, incluindo Castelhanos e as praias do outro lado. Chame no WhatsApp para valores e disponibilidade, veja o catálogo de passeios dele ou o Instagram da Ilhatour.</p>
-      <a class="btn btn-wa" href="https://wa.me/5512997451133?text=Ol%C3%A1%2C%20Samuel!%20Vim%20por%20indica%C3%A7%C3%A3o%20do%20Everton%20Ara%C3%BAjo.%20Ele%20me%20indicou%20voc%C3%AA%20para%20passeio%20de%20Jeep%20aqui%20em%20Ilhabela%20e%20queria%20saber%20mais%20sobre%20os%20passeios%2C%20valores%20e%20disponibilidade.%0A%0AContato%20do%20Everton%3A%20(35)%2099887-4173">Chamar o Samuel no WhatsApp</a>
-      <a class="btn btn-cat" href="https://wa.me/c/5512997451133">Ver o catálogo de passeios</a>
-      <a class="btn btn-ig" href="https://www.instagram.com/ilhatour_/">Ver o Instagram da Ilhatour</a>
+    <h2 class="secao" id="lancha">🚤 Lancha e passeios de barco</h2>
+    <div class="card vazio">
+      <h3>Em breve nesta página</h3>
+      <p class="desc">Trabalha com lancha ou passeio de barco em Ilhabela e quer aparecer aqui? Fale com o Everton no “Anuncie aqui”.</p>
+      <a class="btn btn-cat" href="#anuncie">Quero anunciar</a>
     </div>
 
+    <h2 class="secao" id="jetski">🌊 Jet ski e stand up paddle</h2>
+    <div class="card vazio">
+      <h3>Em breve nesta página</h3>
+      <p class="desc">Aluga jet ski ou stand up paddle em Ilhabela e quer aparecer aqui? Fale com o Everton no “Anuncie aqui”.</p>
+      <a class="btn btn-cat" href="#anuncie">Quero anunciar</a>
+    </div>
+
+    <h2 class="secao" id="terrenos">🏝️ Terrenos</h2>
     <div class="card">
-      <span class="tag">Hospedagem</span>
-      <h2>ClauMar Suítes</h2>
-      <div class="sub">Barra Velha • pertinho da balsa • @claumar_ilhabela</div>
-      <p class="desc">Hospedagem em Ilhabela: suítes, flats, chalés e casa para casais, famílias e grupos, a menos de 2 minutos da balsa. Chame no WhatsApp para datas e valores.</p>
-      <a class="btn btn-wa" href="https://wa.me/5512997476379?text=Ol%C3%A1!%20Vim%20por%20indica%C3%A7%C3%A3o%20do%20Everton%20Ara%C3%BAjo.%20Ele%20me%20indicou%20a%20ClauMar%20Su%C3%ADtes%20para%20hospedagem%20em%20Ilhabela%20e%20queria%20saber%20sobre%20datas%20e%20valores.%0A%0AContato%20do%20Everton%3A%20(35)%2099887-4173">Chamar a ClauMar no WhatsApp</a>
-      <a class="btn btn-ig" href="https://www.instagram.com/claumar_ilhabela/">Ver o Instagram da ClauMar</a>
+      <span class="tag">Terrenos</span>
+      <h3>Terrenos em Ilhabela</h3>
+      <p class="desc">Procurando um terreno em Ilhabela para construir ou investir? Fale direto com o Everton, que ele te mostra as opções disponíveis.</p>
+      <a class="btn btn-wa" href="https://wa.me/5535998874173?text=Ol%C3%A1%2C%20Everton!%20Vi%20sua%20p%C3%A1gina%20de%20indica%C3%A7%C3%B5es%20e%20quero%20saber%20sobre%20os%20terrenos%20em%20Ilhabela.">Falar com o Everton sobre terrenos</a>
+    </div>
+
+    <h2 class="secao" id="anuncie">📣 Anuncie aqui</h2>
+    <div class="anuncie">
+      <h3>Quer divulgar seu negócio aqui?</h3>
+      <p>Se você tem hospedagem, passeio ou serviço de turismo em Ilhabela, anuncie nesta página:</p>
+      <ol class="passos">
+        <li>Toque no botão abaixo — abre o WhatsApp do Everton com a mensagem pronta</li>
+        <li>Preencha o nome do negócio, a categoria e seu telefone</li>
+        <li>Mande a <strong>foto do seu negócio</strong> na mesma conversa</li>
+      </ol>
+      <p>O Everton confere e, aprovando, seu negócio entra na página com foto, telefone e botão direto pro seu WhatsApp.</p>
+      <a class="btn btn-wa" href="https://wa.me/5535998874173?text=Ol%C3%A1%2C%20Everton!%20Quero%20anunciar%20meu%20neg%C3%B3cio%20na%20sua%20p%C3%A1gina%20de%20indica%C3%A7%C3%B5es%20de%20Ilhabela.%0A%0ANome%20do%20neg%C3%B3cio%3A%20%0ACategoria%20(hospedagem%2C%20jeep%2C%20guia%2C%20lancha%2C%20jet%20ski%2C%20stand%20up%2C%20outro)%3A%20%0AMeu%20telefone%2FWhatsApp%3A%20%0A%0AVou%20mandar%20a%20foto%20do%20meu%20neg%C3%B3cio%20por%20aqui.">Anunciar meu negócio no WhatsApp</a>
     </div>
 
     <div class="quem">
-      <h3>Quem indicou</h3>
+      <h3>Quem indica</h3>
       <p><span class="nome">Everton Araújo</span><br>Ilhabela • SP<br>WhatsApp: (35) 99887-4173</p>
       <a class="btn btn-cat" href="https://wa.me/5535998874173">Falar com o Everton</a>
       <button class="btn btn-share" onclick="compartilhar()">Compartilhar esta página</button>
     </div>
   </div>
 
-  <footer>Indicações do Everton — Ilhabela/SP</footer>
+  <footer>Indicações do Everton — Turismo em Ilhabela/SP<br>Fotos do topo são ilustrativas de Ilhabela e dos passeios; as fotos de cada negócio são enviadas pelos próprios anunciantes.</footer>
 
 <script>
+var slides = document.querySelectorAll('#slider .slide');
+var dotsBox = document.getElementById('dots');
+var atual = 0;
+slides.forEach(function(_, i){ var d = document.createElement('span'); if(i===0) d.className='ativo'; dotsBox.appendChild(d); });
+var dots = dotsBox.querySelectorAll('span');
+setInterval(function(){
+  slides[atual].classList.remove('ativo'); dots[atual].classList.remove('ativo');
+  atual = (atual + 1) % slides.length;
+  slides[atual].classList.add('ativo'); dots[atual].classList.add('ativo');
+}, 4500);
 function compartilhar() {
-  var dados = { title: 'Indicações do Everton — Ilhabela', text: 'Indicações do Everton em Ilhabela: guia Johny Aton e passeio de Jeep com Samuel.', url: window.location.href };
+  var dados = { title: 'Indicações do Everton — Ilhabela', text: 'Turismo em Ilhabela: hospedagem, Jeep, guia, lancha, jet ski e terrenos — indicações do Everton.', url: window.location.href };
   if (navigator.share) { navigator.share(dados); }
   else { window.open('https://wa.me/?text=' + encodeURIComponent(dados.text + ' ' + dados.url), '_blank'); }
 }
