@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel do Dono — Portal de Turismo de Ilhabela</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif; background:#0b1d26; color:#f2f5f6; }
+  .wrap { max-width:640px; margin:0 auto; padding:20px 16px 50px; }
+  h1 { font-size:24px; margin:10px 0 4px; }
+  h2 { font-size:19px; margin:26px 0 12px; color:#d4af37; }
+  .sub { color:#bcd3da; font-size:14px; margin-bottom:14px; }
+  label { display:block; font-size:14px; font-weight:600; margin:12px 0 6px; }
+  input, select, textarea { width:100%; padding:12px; border-radius:10px; border:1px solid #2e5a6e; background:#122c38; color:#f2f5f6; font-size:16px; font-family:inherit; }
+  .btn { display:inline-block; text-align:center; text-decoration:none; font-weight:700; font-size:15px; padding:12px 16px; border-radius:10px; margin:6px 6px 0 0; border:none; cursor:pointer; font-family:inherit; }
+  .btn-verde { background:#25d366; color:#062b16; }
+  .btn-ouro { background:#d4af37; color:#0b1d26; }
+  .btn-cinza { background:#1e4353; color:#f2f5f6; border:1px solid #2e5a6e; }
+  .btn-vermelho { background:#7a2230; color:#ffd7dc; }
+  .card { background:#122c38; border:1px solid #1e4353; border-radius:14px; padding:16px; margin-bottom:14px; }
+  .card img { width:100%; height:150px; object-fit:cover; border-radius:10px; margin-bottom:10px; display:block; }
+  .card h3 { font-size:18px; margin-bottom:4px; }
+  .card .meta { color:#bcd3da; font-size:13px; line-height:1.5; }
+  .selo { display:inline-block; font-size:11px; font-weight:700; padding:3px 10px; border-radius:999px; text-transform:uppercase; margin-left:6px; }
+  .selo-pend { background:#7a5a12; color:#ffe9a8; }
+  .selo-ok { background:#14532d; color:#a7f3c9; }
+  .selo-exc { background:#d4af37; color:#0b1d26; }
+  .abas { display:flex; gap:8px; margin:16px 0 4px; flex-wrap:wrap; }
+  .abas button { flex:1; min-width:100px; padding:13px; border-radius:10px; border:1px solid #2e5a6e; background:#122c38; color:#f2f5f6; font-weight:700; font-size:15px; cursor:pointer; font-family:inherit; }
+  .abas button.ativo { background:#d4af37; color:#0b1d26; border-color:#d4af37; }
+  .check { display:flex; align-items:center; gap:10px; margin-top:12px; font-size:15px; }
+  .check input { width:22px; height:22px; }
+  .oculto { display:none; }
+  .topo { display:flex; justify-content:space-between; align-items:center; }
+  .aviso { background:#123a2a; border:1px solid #1e7a57; padding:12px 14px; border-radius:10px; font-size:14px; margin-bottom:14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div id="tela-login">
+    <h1>🔐 Painel do Dono</h1>
+    <p class="sub">Portal de Turismo de Ilhabela — entre com seu e-mail e sua senha.</p>
+    <label for="login-email">E-mail</label>
+    <input id="login-email" type="email" autocomplete="username" placeholder="seu e-mail">
+    <label for="login-senha">Senha</label>
+    <input id="login-senha" type="password" autocomplete="current-password" placeholder="sua senha">
+    <button class="btn btn-verde" style="width:100%;margin-top:18px;" onclick="entrar()">Entrar no painel</button>
+    <p class="sub" id="login-erro" style="color:#ff9aa5;margin-top:12px;"></p>
+  </div>
+
+  <div id="tela-painel" class="oculto">
+    <div class="topo">
+      <h1>🔐 Painel do Dono</h1>
+      <button class="btn btn-cinza" onclick="sair()">Sair</button>
+    </div>
+    <p class="sub">Aqui você aprova anúncios, edita os cartões e troca os sliders da página. Mudou aqui, mudou no site — sem republicar nada.</p>
+
+    <div class="abas">
+      <button id="aba-anuncios" class="ativo" onclick="mostrarAba('anuncios')">Anúncios</button>
+      <button id="aba-sliders" onclick="mostrarAba('sliders')">Sliders</button>
+      <button id="aba-novo" onclick="mostrarAba('novo')">+ Novo anúncio</button>
+    </div>
+
+    <div id="secao-anuncios">
+      <h2>Anúncios recebidos e publicados</h2>
+      <div class="aviso">Os que estão como <strong>PENDENTE</strong> foram enviados pelo formulário do site e só entram no ar quando você aprovar.</div>
+      <div id="lista-anuncios"><p class="sub">Carregando…</p></div>
+    </div>
+
+    <div id="secao-sliders" class="oculto">
+      <h2>Sliders do topo</h2>
+      <div id="lista-sliders"><p class="sub">Carregando…</p></div>
+      <div class="card">
+        <h3>Adicionar slider</h3>
+        <label>Foto do slider</label>
+        <input id="s-foto" type="file" accept="image/*">
+        <label>ou endereço da foto (URL)</label>
+        <input id="s-url" placeholder="https://…">
+        <label>Título</label>
+        <input id="s-titulo" placeholder="Ex.: Castelhanos">
+        <label>Subtítulo</label>
+        <input id="s-sub" placeholder="Ex.: Um dos passeios mais famosos da ilha">
+        <label>Link ao tocar (opcional)</label>
+        <input id="s-link" placeholder="https://wa.me/…">
+        <label class="check"><input type="checkbox" id="s-exclusivo"> Slider exclusivo (pago) — aparece com o selo “Destaque exclusivo”</label>
+        <button class="btn btn-verde" onclick="adicionarSlider()">Adicionar slider</button>
+      </div>
+    </div>
+
+    <div id="secao-novo" class="oculto">
+      <h2>Novo anúncio</h2>
+      <div class="card">
+        <label>Nome do negócio *</label>
+        <input id="n-nome" maxlength="80">
+        <label>Categoria</label>
+        <select id="n-categoria">
+          <option value="hospedagem">Hospedagem</option>
+          <option value="jeep">Passeio de Jeep</option>
+          <option value="guia">Guia de turismo</option>
+          <option value="lancha">Lancha / barco</option>
+          <option value="jetski_sup">Jet ski / stand up</option>
+          <option value="terrenos">Terrenos</option>
+          <option value="outro">Outro</option>
+        </select>
+        <label>Descrição</label>
+        <textarea id="n-desc" rows="3" maxlength="300"></textarea>
+        <label>WhatsApp (com DDD)</label>
+        <input id="n-whats" inputmode="tel" placeholder="12 99999-9999">
+        <label>Instagram (link ou @)</label>
+        <input id="n-insta">
+        <label>Catálogo (link, opcional)</label>
+        <input id="n-catalogo">
+        <label>Foto do negócio</label>
+        <input id="n-foto" type="file" accept="image/*">
+        <label class="check"><input type="checkbox" id="n-aprovado" checked> Já deixar publicado (aprovado)</label>
+        <button class="btn btn-verde" onclick="adicionarAnuncio()">Salvar anúncio</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+var CFG = window.PORTAL_CONFIG || {};
+var sb = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY);
+
+function esc(s){ return (s||'').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function soDigitos(s){ return (s||'').replace(/\D/g,''); }
+
+sb.auth.getSession().then(function(r){ if (r.data.session) abrirPainel(); });
+function entrar(){
+  var email = document.getElementById('login-email').value.trim();
+  var senha = document.getElementById('login-senha').value;
+  document.getElementById('login-erro').textContent = '';
+  sb.auth.signInWithPassword({ email: email, password: senha }).then(function(r){
+    if (r.error){ document.getElementById('login-erro').textContent = 'Não consegui entrar. Confira o e-mail e a senha.'; return; }
+    abrirPainel();
+  });
+}
+function sair(){ sb.auth.signOut().then(function(){ location.reload(); }); }
+function abrirPainel(){
+  document.getElementById('tela-login').classList.add('oculto');
+  document.getElementById('tela-painel').classList.remove('oculto');
+  carregarAnuncios(); carregarSliders();
+}
+function mostrarAba(qual){
+  ['anuncios','sliders','novo'].forEach(function(q){
+    document.getElementById('secao-' + q).classList.toggle('oculto', q !== qual);
+    document.getElementById('aba-' + q).classList.toggle('ativo', q === qual);
+  });
+}
+
+function subirFoto(input, pasta){
+  var f = input.files && input.files[0];
+  if (!f) return Promise.resolve(null);
+  var nome = pasta + '/' + Date.now() + '-' + Math.random().toString(36).slice(2,8) + '.jpg';
+  return sb.storage.from('fotos').upload(nome, f, { contentType: f.type || 'image/jpeg' }).then(function(up){
+    if (up.error) throw up.error;
+    return sb.storage.from('fotos').getPublicUrl(nome).data.publicUrl;
+  });
+}
+
+var CATNOMES = { hospedagem:'Hospedagem', jeep:'Jeep', guia:'Guia', lancha:'Lancha', jetski_sup:'Jet ski / SUP', terrenos:'Terrenos', outro:'Outro' };
+
+function carregarAnuncios(){
+  sb.from('anuncios').select('*').order('aprovado').order('ordem').order('created_at').then(function(r){
+    var box = document.getElementById('lista-anuncios');
+    if (r.error){ box.innerHTML = '<p class="sub">Erro ao carregar os anúncios.</p>'; return; }
+    if (!r.data.length){ box.innerHTML = '<p class="sub">Nenhum anúncio ainda.</p>'; return; }
+    box.innerHTML = '';
+    r.data.forEach(function(a){
+      var div = document.createElement('div');
+      div.className = 'card';
+      var selo = a.aprovado ? '<span class="selo selo-ok">No ar</span>' : '<span class="selo selo-pend">Pendente</span>';
+      var h = '';
+      if (a.foto_url) h += '<img src="' + esc(a.foto_url) + '">';
+      h += '<h3>' + esc(a.nome) + selo + '</h3>';
+      h += '<p class="meta">' + (CATNOMES[a.categoria]||a.categoria) + (a.whatsapp ? ' • WhatsApp ' + esc(a.whatsapp) : '') + '</p>';
+      if (a.descricao) h += '<p class="meta">' + esc(a.descricao) + '</p>';
+      h += '<div>';
+      if (!a.aprovado) h += '<button class="btn btn-verde" data-acao="aprovar" data-id="' + a.id + '">✅ Aprovar e publicar</button>';
+      else h += '<button class="btn btn-cinza" data-acao="despublicar" data-id="' + a.id + '">Tirar do ar</button>';
+      h += '<button class="btn btn-vermelho" data-acao="excluir" data-id="' + a.id + '">Excluir</button>';
+      h += '</div>';
+      h += '<label>Trocar a foto</label><input type="file" accept="image/*" data-foto="' + a.id + '">';
+      div.innerHTML = h;
+      box.appendChild(div);
+    });
+    box.querySelectorAll('button[data-acao]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var id = b.getAttribute('data-id'), acao = b.getAttribute('data-acao');
+        if (acao === 'aprovar') sb.from('anuncios').update({ aprovado:true }).eq('id', id).then(carregarAnuncios);
+        if (acao === 'despublicar') sb.from('anuncios').update({ aprovado:false }).eq('id', id).then(carregarAnuncios);
+        if (acao === 'excluir' && confirm('Excluir este anúncio?')) sb.from('anuncios').delete().eq('id', id).then(carregarAnuncios);
+      });
+    });
+    box.querySelectorAll('input[data-foto]').forEach(function(inp){
+      inp.addEventListener('change', function(){
+        subirFoto(inp, 'anuncios').then(function(url){
+          if (url) sb.from('anuncios').update({ foto_url:url }).eq('id', inp.getAttribute('data-foto')).then(carregarAnuncios);
+        }).catch(function(){ alert('A foto não subiu. Tente outra.'); });
+      });
+    });
+  });
+}
+
+function adicionarAnuncio(){
+  var nome = document.getElementById('n-nome').value.trim();
+  if (!nome){ alert('Coloque o nome do negócio.'); return; }
+  subirFoto(document.getElementById('n-foto'), 'anuncios').then(function(url){
+    return sb.from('anuncios').insert({
+      nome: nome,
+      categoria: document.getElementById('n-categoria').value,
+      descricao: document.getElementById('n-desc').value.trim(),
+      whatsapp: soDigitos(document.getElementById('n-whats').value),
+      instagram: document.getElementById('n-insta').value.trim() || null,
+      catalogo: document.getElementById('n-catalogo').value.trim() || null,
+      foto_url: url,
+      aprovado: document.getElementById('n-aprovado').checked
+    });
+  }).then(function(r){
+    if (r && r.error){ alert('Não salvou. Tente de novo.'); return; }
+    alert('Anúncio salvo!');
+    mostrarAba('anuncios'); carregarAnuncios();
+  }).catch(function(){ alert('Algo deu errado ao salvar.'); });
+}
+
+function carregarSliders(){
+  sb.from('sliders').select('*').order('ordem').then(function(r){
+    var box = document.getElementById('lista-sliders');
+    if (r.error){ box.innerHTML = '<p class="sub">Erro ao carregar os sliders.</p>'; return; }
+    if (!r.data.length){ box.innerHTML = '<p class="sub">Nenhum slider ainda.</p>'; return; }
+    box.innerHTML = '';
+    r.data.forEach(function(s){
+      var div = document.createElement('div');
+      div.className = 'card';
+      var h = '<img src="' + esc(s.imagem_url) + '">';
+      h += '<h3>' + esc(s.titulo || 'Slider') + (s.exclusivo ? '<span class="selo selo-exc">Exclusivo pago</span>' : '') + (s.ativo ? '<span class="selo selo-ok">Ativo</span>' : '<span class="selo selo-pend">Desligado</span>') + '</h3>';
+      if (s.subtitulo) h += '<p class="meta">' + esc(s.subtitulo) + '</p>';
+      h += '<div>';
+      h += '<button class="btn btn-cinza" data-sacao="alternar" data-id="' + s.id + '">' + (s.ativo ? 'Desligar' : 'Ligar') + '</button>';
+      h += '<button class="btn btn-ouro" data-sacao="exclusivo" data-id="' + s.id + '">' + (s.exclusivo ? 'Tirar exclusivo' : 'Marcar exclusivo (pago)') + '</button>';
+      h += '<button class="btn btn-vermelho" data-sacao="excluir" data-id="' + s.id + '">Excluir</button>';
+      h += '</div>';
+      div.innerHTML = h;
+      box.appendChild(div);
+    });
+    box.querySelectorAll('button[data-sacao]').forEach(function(b){
+      b.addEventListener('click', function(){
+        var id = b.getAttribute('data-id'), acao = b.getAttribute('data-sacao');
+        var item = r.data.find(function(x){ return x.id === id; });
+        if (acao === 'alternar') sb.from('sliders').update({ ativo: !item.ativo }).eq('id', id).then(carregarSliders);
+        if (acao === 'exclusivo') sb.from('sliders').update({ exclusivo: !item.exclusivo }).eq('id', id).then(carregarSliders);
+        if (acao === 'excluir' && confirm('Excluir este slider?')) sb.from('sliders').delete().eq('id', id).then(carregarSliders);
+      });
+    });
+  });
+}
+
+function adicionarSlider(){
+  var urlManual = document.getElementById('s-url').value.trim();
+  var prom = urlManual ? Promise.resolve(urlManual) : subirFoto(document.getElementById('s-foto'), 'sliders');
+  prom.then(function(url){
+    if (!url){ alert('Escolha uma foto ou cole o endereço dela.'); return; }
+    return sb.from('sliders').insert({
+      imagem_url: url,
+      titulo: document.getElementById('s-titulo').value.trim(),
+      subtitulo: document.getElementById('s-sub').value.trim(),
+      link: document.getElementById('s-link').value.trim() || null,
+      exclusivo: document.getElementById('s-exclusivo').checked,
+      ativo: true
+    });
+  }).then(function(r){
+    if (r && r.error){ alert('Não salvou. Tente de novo.'); return; }
+    if (r) { alert('Slider adicionado!'); carregarSliders(); }
+  }).catch(function(){ alert('Algo deu errado ao salvar o slider.'); });
+}
+</script>
+</body>
+</html>
