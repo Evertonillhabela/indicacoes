@@ -69,6 +69,8 @@
       <button id="aba-anuncios" class="ativo" onclick="mostrarAba('anuncios')">Anúncios</button>
       <button id="aba-sliders" onclick="mostrarAba('sliders')">Sliders</button>
       <button id="aba-noticias" onclick="mostrarAba('noticias')">Notícias</button>
+      <button id="aba-clientes" onclick="mostrarAba('clientes')">Clientes</button>
+      <button id="aba-marketplace" onclick="mostrarAba('marketplace')">Marketplace</button>
       <button id="aba-novo" onclick="mostrarAba('novo')">+ Novo anúncio</button>
     </div>
 
@@ -117,6 +119,21 @@
         <input id="nt-foto" type="file" accept="image/*">
         <button class="btn btn-verde" onclick="adicionarNoticia()">Publicar notícia</button>
       </div>
+    </div>
+
+    <div id="secao-clientes" class="oculto">
+      <h2>Clientes cadastrados (planos)</h2>
+      <div class="aviso" id="clientes-resumo">Os 30 primeiros cadastros são <strong>GRÁTIS</strong>. Depois, vale o plano que cada um escolheu.</div>
+      <div id="lista-clientes"><p class="sub">Carregando…</p></div>
+    </div>
+
+    <div id="secao-marketplace" class="oculto">
+      <h2>Marketplace — itens à venda</h2>
+      <div class="aviso">Itens que as pessoas anunciaram na página do Marketplace. Você pode tirar do ar ou excluir qualquer item.</div>
+      <div id="lista-produtos"><p class="sub">Carregando…</p></div>
+      <h2 style="margin-top:24px;">🔒 Vendedores verificados (nome + selfie)</h2>
+      <div class="aviso">As selfies ficam em área privada: só você vê, e por tempo limitado (o link expira).</div>
+      <div id="lista-vendedores"><p class="sub">Carregando…</p></div>
     </div>
 
     <div id="secao-novo" class="oculto">
@@ -183,10 +200,10 @@ function salvarSenha(){
 function abrirPainel(){
   document.getElementById('tela-login').classList.add('oculto');
   document.getElementById('tela-painel').classList.remove('oculto');
-  carregarAnuncios(); carregarSliders(); carregarNoticias();
+  carregarAnuncios(); carregarSliders(); carregarNoticias(); carregarClientes(); carregarProdutos(); carregarVendedores();
 }
 function mostrarAba(qual){
-  ['anuncios','sliders','noticias','novo'].forEach(function(q){
+  ['anuncios','sliders','noticias','clientes','marketplace','novo'].forEach(function(q){
     document.getElementById('secao-' + q).classList.toggle('oculto', q !== qual);
     document.getElementById('aba-' + q).classList.toggle('ativo', q === qual);
   });
@@ -203,6 +220,80 @@ function subirFoto(input, pasta){
 }
 
 var CATNOMES = { hospedagem:'Hospedagem', jeep:'Jeep', guia:'Guia', lancha:'Lancha', jetski_sup:'Jet ski / SUP', terrenos:'Terrenos', outro:'Outro' };
+
+function carregarClientes(){
+  sb.from('interessados').select('*').order('created_at').then(function(r){
+    var box = document.getElementById('lista-clientes');
+    if (r.error){ box.innerHTML = '<p class="sub">Erro ao carregar os clientes.</p>'; return; }
+    var resumo = document.getElementById('clientes-resumo');
+    var gratisUsadas = Math.min(r.data.length, 30);
+    resumo.innerHTML = 'Vagas grátis: <strong>' + gratisUsadas + ' de 30</strong> preenchidas' + (r.data.length > 30 ? ' • ' + (r.data.length - 30) + ' cliente(s) pagante(s)' : '') + '. Os 30 primeiros são GRÁTIS; depois vale o plano escolhido.';
+    if (!r.data.length){ box.innerHTML = '<p class="sub">Nenhum cliente cadastrado ainda. Divulgue a página de planos!</p>'; return; }
+    box.innerHTML = r.data.map(function(c, i){
+      var gratis = i < 30;
+      var h = '<div class="card"><h3>#' + (i+1) + ' ' + esc(c.nome) + ' ' + (gratis ? '<span class="selo selo-ok">GRÁTIS</span>' : '<span class="selo selo-pend">PAGANTE</span>') + '</h3>';
+      h += '<p class="meta">' + (c.negocio ? esc(c.negocio) + ' • ' : '') + 'Plano: ' + esc(c.plano || '-') + '</p>';
+      h += '<div class="acoes"><a class="btn btn-verde" target="_blank" rel="noopener" href="https://wa.me/' + esc(c.whatsapp || '') + '">Chamar no WhatsApp</a>';
+      h += '<button class="btn btn-vermelho" onclick="excluirCliente(\'' + c.id + '\')">Excluir</button></div></div>';
+      return h;
+    }).join('');
+  });
+}
+function excluirCliente(id){
+  if (!confirm('Excluir este cadastro de cliente?')) return;
+  sb.from('interessados').delete().eq('id', id).then(function(r){
+    if (r.error){ alert('Não consegui excluir agora.'); return; }
+    carregarClientes();
+  });
+}
+
+function carregarProdutos(){
+  sb.from('produtos').select('*').order('created_at', { ascending:false }).then(function(r){
+    var box = document.getElementById('lista-produtos');
+    if (r.error){ box.innerHTML = '<p class="sub">Erro ao carregar os itens.</p>'; return; }
+    if (!r.data.length){ box.innerHTML = '<p class="sub">Nenhum item anunciado ainda.</p>'; return; }
+    box.innerHTML = r.data.map(function(p){
+      var h = '<div class="card"><h3>' + esc(p.titulo) + ' ' + (p.ativo ? '<span class="selo selo-ok">NO AR</span>' : '<span class="selo selo-pend">FORA DO AR</span>') + '</h3>';
+      h += '<p class="meta">R$ ' + Number(p.preco || 0).toFixed(2).replace('.', ',') + ' • ' + esc(p.condicao || '') + (p.whatsapp ? ' • WhatsApp ' + esc(p.whatsapp) : '') + '</p>';
+      h += '<div class="acoes"><button class="btn btn-azul" onclick="alternarProduto(\'' + p.id + '\',' + (!p.ativo) + ')">' + (p.ativo ? 'Tirar do ar' : 'Publicar') + '</button>';
+      h += '<button class="btn btn-vermelho" onclick="excluirProduto(\'' + p.id + '\')">Excluir</button></div></div>';
+      return h;
+    }).join('');
+  });
+}
+function alternarProduto(id, ativo){
+  sb.from('produtos').update({ ativo: ativo }).eq('id', id).then(function(r){
+    if (r.error){ alert('Não consegui alterar agora.'); return; }
+    carregarProdutos();
+  });
+}
+function excluirProduto(id){
+  if (!confirm('Excluir este item do Marketplace?')) return;
+  sb.from('produtos').delete().eq('id', id).then(function(r){
+    if (r.error){ alert('Não consegui excluir agora.'); return; }
+    carregarProdutos();
+  });
+}
+
+function carregarVendedores(){
+  sb.from('vendedores').select('*').order('created_at', { ascending:false }).then(function(r){
+    var box = document.getElementById('lista-vendedores');
+    if (r.error){ box.innerHTML = '<p class="sub">Erro ao carregar os vendedores.</p>'; return; }
+    if (!r.data.length){ box.innerHTML = '<p class="sub">Nenhum vendedor verificado ainda.</p>'; return; }
+    box.innerHTML = r.data.map(function(v){
+      var h = '<div class="card"><h3>' + esc(v.nome_completo) + ' <span class="selo selo-ok">VERIFICADO</span></h3>';
+      h += '<p class="meta">Cadastro em ' + new Date(v.created_at).toLocaleString('pt-BR') + '</p>';
+      if (v.selfie_path) h += '<div class="acoes"><button class="btn btn-azul" onclick="verSelfie(\'' + v.selfie_path + '\')">Ver selfie</button></div>';
+      return h + '</div>';
+    }).join('');
+  });
+}
+function verSelfie(caminho){
+  sb.storage.from('documentos').createSignedUrl(caminho, 120).then(function(r){
+    if (r.error || !r.data){ alert('Não consegui abrir a selfie agora.'); return; }
+    window.open(r.data.signedUrl, '_blank');
+  });
+}
 
 function carregarNoticias(){
   sb.from('noticias').select('*').order('ordem').order('created_at', { ascending:false }).then(function(r){
