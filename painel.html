@@ -68,6 +68,7 @@
     <div class="abas">
       <button id="aba-anuncios" class="ativo" onclick="mostrarAba('anuncios')">Anúncios</button>
       <button id="aba-sliders" onclick="mostrarAba('sliders')">Sliders</button>
+      <button id="aba-noticias" onclick="mostrarAba('noticias')">Notícias</button>
       <button id="aba-novo" onclick="mostrarAba('novo')">+ Novo anúncio</button>
     </div>
 
@@ -94,6 +95,27 @@
         <input id="s-link" placeholder="https://wa.me/…">
         <label class="check"><input type="checkbox" id="s-exclusivo"> Slider exclusivo (pago) — aparece com o selo “Destaque exclusivo”</label>
         <button class="btn btn-verde" onclick="adicionarSlider()">Adicionar slider</button>
+      </div>
+    </div>
+
+    <div id="secao-noticias" class="oculto">
+      <h2>Notícias e eventos</h2>
+      <div id="lista-noticias"><p class="sub">Carregando…</p></div>
+      <div class="card">
+        <h3>Adicionar notícia</h3>
+        <label>Título *</label>
+        <input id="nt-titulo" maxlength="120" placeholder="Ex.: Shows da virada em Ilhabela">
+        <label>Data (texto)</label>
+        <input id="nt-data" maxlength="80" placeholder="Ex.: 31 de dezembro, a partir das 20h">
+        <label>Local</label>
+        <input id="nt-local" maxlength="120" placeholder="Ex.: Praia Grande • Portinho • Perequê • Vila">
+        <label>Texto da notícia</label>
+        <textarea id="nt-resumo" rows="6" placeholder="Escreva a notícia. Pode pular linha que o site mostra igual."></textarea>
+        <label>Link da fonte (opcional)</label>
+        <input id="nt-link" placeholder="https://…">
+        <label>Foto (opcional)</label>
+        <input id="nt-foto" type="file" accept="image/*">
+        <button class="btn btn-verde" onclick="adicionarNoticia()">Publicar notícia</button>
       </div>
     </div>
 
@@ -161,10 +183,10 @@ function salvarSenha(){
 function abrirPainel(){
   document.getElementById('tela-login').classList.add('oculto');
   document.getElementById('tela-painel').classList.remove('oculto');
-  carregarAnuncios(); carregarSliders();
+  carregarAnuncios(); carregarSliders(); carregarNoticias();
 }
 function mostrarAba(qual){
-  ['anuncios','sliders','novo'].forEach(function(q){
+  ['anuncios','sliders','noticias','novo'].forEach(function(q){
     document.getElementById('secao-' + q).classList.toggle('oculto', q !== qual);
     document.getElementById('aba-' + q).classList.toggle('ativo', q === qual);
   });
@@ -181,6 +203,56 @@ function subirFoto(input, pasta){
 }
 
 var CATNOMES = { hospedagem:'Hospedagem', jeep:'Jeep', guia:'Guia', lancha:'Lancha', jetski_sup:'Jet ski / SUP', terrenos:'Terrenos', outro:'Outro' };
+
+function carregarNoticias(){
+  sb.from('noticias').select('*').order('ordem').order('created_at', { ascending:false }).then(function(r){
+    var box = document.getElementById('lista-noticias');
+    if (r.error){ box.innerHTML = '<p class="sub">Erro ao carregar as notícias.</p>'; return; }
+    if (!r.data.length){ box.innerHTML = '<p class="sub">Nenhuma notícia ainda. Adicione a primeira abaixo.</p>'; return; }
+    box.innerHTML = r.data.map(function(n){
+      var h = '<div class="card"><h3>' + esc(n.titulo) + ' ' + (n.ativo ? '<span class="selo selo-ok">NO AR</span>' : '<span class="selo selo-pend">FORA DO AR</span>') + '</h3>';
+      h += '<p class="meta">' + esc(n.data_texto||'') + (n.local ? ' • ' + esc(n.local) : '') + '</p>';
+      h += '<div class="acoes"><button class="btn btn-azul" onclick="alternarNoticia(\'' + n.id + '\',' + (!n.ativo) + ')">' + (n.ativo ? 'Tirar do ar' : 'Publicar') + '</button>';
+      h += '<button class="btn btn-vermelho" onclick="excluirNoticia(\'' + n.id + '\')">Excluir</button></div></div>';
+      return h;
+    }).join('');
+  });
+}
+function alternarNoticia(id, ativo){
+  sb.from('noticias').update({ ativo: ativo }).eq('id', id).then(function(r){
+    if (r.error){ alert('Não consegui alterar agora. Tente de novo.'); return; }
+    carregarNoticias();
+  });
+}
+function excluirNoticia(id){
+  if (!confirm('Excluir esta notícia? Não tem como desfazer.')) return;
+  sb.from('noticias').delete().eq('id', id).then(function(r){
+    if (r.error){ alert('Não consegui excluir agora. Tente de novo.'); return; }
+    carregarNoticias();
+  });
+}
+function adicionarNoticia(){
+  var titulo = document.getElementById('nt-titulo').value.trim();
+  if (!titulo){ alert('Coloque o título da notícia.'); return; }
+  var dados = {
+    titulo: titulo,
+    data_texto: document.getElementById('nt-data').value.trim() || null,
+    local: document.getElementById('nt-local').value.trim() || null,
+    resumo: document.getElementById('nt-resumo').value.trim() || null,
+    link: document.getElementById('nt-link').value.trim() || null,
+    ativo: true
+  };
+  subirFoto(document.getElementById('nt-foto'), 'noticias').then(function(url){
+    if (url) dados.foto_url = url;
+    return sb.from('noticias').insert(dados);
+  }).then(function(r){
+    if (r.error) throw r.error;
+    ['nt-titulo','nt-data','nt-local','nt-resumo','nt-link'].forEach(function(id){ document.getElementById(id).value=''; });
+    document.getElementById('nt-foto').value = '';
+    alert('Notícia publicada! Já está no site.');
+    carregarNoticias();
+  }).catch(function(){ alert('Não consegui publicar agora. Confira os campos e tente de novo.'); });
+}
 
 function carregarAnuncios(){
   sb.from('anuncios').select('*').order('aprovado').order('ordem').order('created_at').then(function(r){
