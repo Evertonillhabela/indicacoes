@@ -48,6 +48,8 @@
     <label for="login-senha">Senha</label>
     <input id="login-senha" type="password" autocomplete="current-password" placeholder="sua senha">
     <button class="btn btn-verde" style="width:100%;margin-top:18px;" onclick="entrar()">Entrar no painel</button>
+    <button class="btn btn-cinza" style="width:100%;margin-top:10px;" onclick="criarSenhaEmail()">🔑 Ainda não tenho senha / Esqueci minha senha</button>
+    <p class="sub">Tocando no botão acima, você recebe um link no seu e-mail para criar sua senha. A senha você cria lá, direto no painel — nunca passe sua senha pra ninguém.</p>
     <p class="sub" id="login-erro" style="color:#ff9aa5;margin-top:12px;"></p>
   </div>
 
@@ -179,6 +181,27 @@ function esc(s){ return (s||'').replace(/[&<>"']/g, function(c){ return {'&':'&a
 function soDigitos(s){ return (s||'').replace(/\D/g,''); }
 
 sb.auth.getSession().then(function(r){ if (r.data.session) abrirPainel(); });
+sb.auth.onAuthStateChange(function(event){
+  if (event === 'PASSWORD_RECOVERY'){
+    abrirPainel();
+    setTimeout(function(){
+      var el = document.getElementById('nova-senha');
+      if (el){ el.scrollIntoView({ behavior:'smooth', block:'center' }); el.focus(); }
+      alert('Você entrou pelo link do e-mail! Agora crie sua senha no cartão "🔑 Minha senha do painel" e toque em "Salvar minha senha".');
+    }, 400);
+  }
+});
+function criarSenhaEmail(){
+  var email = document.getElementById('login-email').value.trim();
+  var erro = document.getElementById('login-erro');
+  if (!email || email.indexOf('@') < 0){ erro.textContent = 'Digite seu e-mail no campo acima e toque no botão de novo.'; return; }
+  erro.textContent = 'Enviando o link pro seu e-mail…';
+  sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname }).then(function(r){
+    if (r.error){ erro.textContent = 'Não consegui enviar agora. Confira o e-mail digitado e tente de novo.'; return; }
+    erro.style.color = '#7ee2a8';
+    erro.textContent = '✅ Link enviado! Abra seu e-mail, toque no link do Supabase e crie sua senha.';
+  });
+}
 function entrar(){
   var email = document.getElementById('login-email').value.trim();
   var senha = document.getElementById('login-senha').value;
