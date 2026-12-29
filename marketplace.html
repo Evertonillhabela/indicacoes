@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marketplace — Portal de Turismo de Ilhabela</title>
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Segoe UI', system-ui, sans-serif; background:#0b1c24; color:#eaf4f6; }
+  header { background:linear-gradient(135deg,#0e2a36,#123a4a); padding:18px 16px; text-align:center; border-bottom:2px solid #d4af37; }
+  header h1 { font-size:24px; color:#d4af37; }
+  header p { color:#bcd3da; font-size:14px; margin-top:4px; }
+  header a.voltar { color:#7ee2a8; font-size:14px; text-decoration:none; display:inline-block; margin-bottom:8px; }
+  .wrap { max-width:1000px; margin:0 auto; padding:16px; }
+  .barra { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px; }
+  .btn { display:inline-block; border:none; cursor:pointer; text-decoration:none; font-weight:700; font-size:15px; padding:12px 18px; border-radius:12px; color:#0b1c24; background:#d4af37; }
+  .btn-verde { background:#25d366; color:#06330f; }
+  .btn-azul { background:#2b7fb8; color:#fff; }
+  .btn-cinza { background:#274b59; color:#eaf4f6; }
+  .btn-vermelho { background:#c0392b; color:#fff; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:14px; }
+  .card { background:#12232c; border:1px solid #274b59; border-radius:16px; overflow:hidden; }
+  .card img { width:100%; height:180px; object-fit:cover; display:block; background:#0e2a36; }
+  .card .corpo { padding:14px; }
+  .card h3 { font-size:17px; margin-bottom:4px; }
+  .preco { font-size:22px; font-weight:800; color:#d4af37; }
+  .selo { display:inline-block; font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; background:#274b59; color:#bcd3da; margin-left:8px; vertical-align:middle; }
+  .selo.novo { background:#14532d; color:#7ee2a8; }
+  .desc { color:#bcd3da; font-size:14px; margin:8px 0 12px; white-space:pre-line; }
+  .card .btn { width:100%; text-align:center; }
+  .painel { background:#12232c; border:1px solid #274b59; border-radius:16px; padding:18px; margin-bottom:16px; }
+  .painel h2 { color:#d4af37; font-size:19px; margin-bottom:10px; }
+  label { display:block; font-size:14px; color:#bcd3da; margin:12px 0 5px; }
+  input, select, textarea { width:100%; padding:12px; border-radius:10px; border:1px solid #274b59; background:#0e2a36; color:#eaf4f6; font-size:16px; }
+  .oculto { display:none; }
+  .item-meu { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid #274b59; }
+  .aviso { color:#bcd3da; font-size:14px; }
+  .ok { color:#7ee2a8; font-weight:700; }
+  footer { text-align:center; color:#5f7d88; font-size:13px; padding:24px 16px; }
+</style>
+</head>
+<body>
+<header>
+  <a class="voltar" href="index.html">← Voltar ao portal</a>
+  <h1>🛍️ Marketplace</h1>
+  <p>Compre e venda produtos novos e usados em Ilhabela — direto com o vendedor, no WhatsApp.</p>
+</header>
+
+<div class="wrap">
+  <div class="barra">
+    <button class="btn btn-verde" id="btn-vender">💰 Quero vender um item</button>
+    <button class="btn btn-cinza" id="btn-conta">Entrar / Criar conta</button>
+    <button class="btn btn-cinza oculto" id="btn-sair">Sair</button>
+  </div>
+  <p class="aviso" id="quem"></p>
+
+  <div class="painel oculto" id="area-conta">
+    <h2>Minha conta</h2>
+    <label for="l-email">E-mail</label>
+    <input id="l-email" type="email" placeholder="seu@email.com">
+    <label for="l-senha">Senha</label>
+    <input id="l-senha" type="password" placeholder="sua senha">
+    <div class="barra" style="margin-top:14px;">
+      <button class="btn btn-azul" id="btn-entrar">Entrar</button>
+      <button class="btn btn-verde" id="btn-cadastrar">Criar minha conta</button>
+    </div>
+    <p class="aviso">Com a conta criada, você anuncia seus itens e eles aparecem aqui na hora. O login com Google está sendo ativado.</p>
+  </div>
+
+  <div class="painel oculto" id="area-verificacao">
+    <h2>🔒 Verificação de segurança</h2>
+    <p class="aviso">Para vender no Marketplace, confirme quem você é. É rápido e protege todo mundo: sua selfie fica guardada em área privada e <strong>só o dono do portal pode ver</strong> — ela NÃO aparece no site.</p>
+    <label for="vrf-nome">Nome completo *</label>
+    <input id="vrf-nome" maxlength="120" placeholder="Seu nome completo, igual ao documento">
+    <label for="vrf-selfie">Selfie agora (foto do seu rosto) *</label>
+    <input id="vrf-selfie" type="file" accept="image/*" capture="user">
+    <div class="barra" style="margin-top:14px;">
+      <button class="btn btn-verde" id="btn-verificar">Enviar e liberar meus anúncios</button>
+    </div>
+    <p class="ok" id="vrf-ok" style="display:none;">✅ Verificação enviada! Você já pode anunciar.</p>
+  </div>
+
+  <div class="painel oculto" id="area-vender">
+    <h2>Anunciar um item</h2>
+    <label for="v-titulo">O que você está vendendo? *</label>
+    <input id="v-titulo" maxlength="80" placeholder="Ex.: Bicicleta aro 29 pouco usada">
+    <label for="v-preco">Preço (R$) *</label>
+    <input id="v-preco" type="number" min="0" step="0.01" placeholder="Ex.: 450">
+    <label for="v-condicao">Condição</label>
+    <select id="v-condicao"><option value="Usado">Usado</option><option value="Novo">Novo</option></select>
+    <label for="v-desc">Descrição</label>
+    <textarea id="v-desc" rows="3" maxlength="500" placeholder="Detalhes do item, estado, motivo da venda..."></textarea>
+    <label for="v-whats">Seu WhatsApp (com DDD) *</label>
+    <input id="v-whats" maxlength="20" placeholder="Ex.: 12 99999-9999">
+    <label for="v-foto">Foto do item</label>
+    <input id="v-foto" type="file" accept="image/*">
+    <div class="barra" style="margin-top:14px;">
+      <button class="btn btn-verde" id="btn-publicar">Publicar anúncio</button>
+    </div>
+    <p class="ok" id="v-ok" style="display:none;">✅ Anúncio publicado! Já está aparecendo abaixo.</p>
+    <h2 style="margin-top:22px;">Meus anúncios</h2>
+    <div id="meus"></div>
+  </div>
+
+  <h2 style="color:#d4af37;margin:10px 0 14px;">Itens à venda</h2>
+  <div class="grid" id="produtos"><p class="aviso">Carregando…</p></div>
+</div>
+
+<footer>Marketplace do Portal de Turismo de Ilhabela • A negociação é direta entre comprador e vendedor, pelo WhatsApp.</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+var sb = null;
+try { sb = window.supabase.createClient(window.PORTAL_SUPABASE_URL, window.PORTAL_SUPABASE_ANON); } catch(e){}
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function brl(v){ return 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+var usuario = null;
+var perfil = null;
+
+function cartao(p){
+  var msg = 'Olá! Vi seu anúncio "' + p.titulo + '" por ' + brl(p.preco) + ' no Marketplace do portal de Ilhabela. Ainda está disponível?';
+  var h = '<div class="card">';
+  if (p.foto_url) h += '<img src="' + esc(p.foto_url) + '" alt="">';
+  h += '<div class="corpo"><h3>' + esc(p.titulo) + '<span class="selo ' + (p.condicao === 'Novo' ? 'novo' : '') + '">' + esc(p.condicao || 'Usado') + '</span></h3>';
+  h += '<div class="preco">' + brl(p.preco) + '</div>';
+  if (p.descricao) h += '<p class="desc">' + esc(p.descricao) + '</p>';
+  if (p.whatsapp) h += '<a class="btn btn-verde" target="_blank" rel="noopener" href="https://wa.me/' + esc(p.whatsapp) + '?text=' + encodeURIComponent(msg) + '">Chamar o vendedor</a>';
+  return h + '</div></div>';
+}
+
+function carregarProdutos(){
+  if (!sb) return;
+  sb.from('produtos').select('*').eq('ativo', true).order('created_at', { ascending:false }).then(function(r){
+    var box = document.getElementById('produtos');
+    if (r.error || !r.data || !r.data.length){ box.innerHTML = '<p class="aviso">Nenhum item à venda ainda. Seja o primeiro a anunciar!</p>'; return; }
+    box.innerHTML = r.data.map(cartao).join('');
+  });
+}
+
+function carregarMeus(){
+  if (!sb || !usuario) return;
+  sb.from('produtos').select('*').eq('user_id', usuario.id).order('created_at', { ascending:false }).then(function(r){
+    var box = document.getElementById('meus');
+    if (r.error || !r.data || !r.data.length){ box.innerHTML = '<p class="aviso">Você ainda não anunciou nada.</p>'; return; }
+    box.innerHTML = r.data.map(function(p){
+      return '<div class="item-meu"><span>' + esc(p.titulo) + ' — <strong>' + brl(p.preco) + '</strong></span><button class="btn btn-vermelho" onclick="excluirMeu(\'' + p.id + '\')">Excluir</button></div>';
+    }).join('');
+  });
+}
+function excluirMeu(id){
+  if (!confirm('Excluir este anúncio?')) return;
+  sb.from('produtos').delete().eq('id', id).then(function(){ carregarMeus(); carregarProdutos(); });
+}
+
+function carregarPerfil(){
+  if (!sb || !usuario) return Promise.resolve();
+  return sb.from('vendedores').select('*').eq('user_id', usuario.id).maybeSingle().then(function(r){
+    perfil = r.data || null;
+  });
+}
+
+function atualizarTela(){
+  var logado = !!usuario;
+  document.getElementById('quem').textContent = logado ? ('Logado como ' + usuario.email + (perfil ? ' • ' + perfil.nome_completo + ' ✅ verificado' : ' • falta a verificação de segurança')) : '';
+  document.getElementById('btn-sair').classList.toggle('oculto', !logado);
+  document.getElementById('btn-conta').classList.toggle('oculto', logado);
+  if (logado){ document.getElementById('area-conta').classList.add('oculto'); carregarMeus(); }
+  else { document.getElementById('area-vender').classList.add('oculto'); document.getElementById('area-verificacao').classList.add('oculto'); }
+}
+
+document.getElementById('btn-conta').addEventListener('click', function(){
+  document.getElementById('area-conta').classList.toggle('oculto');
+});
+document.getElementById('btn-vender').addEventListener('click', function(){
+  if (!usuario){ document.getElementById('area-conta').classList.remove('oculto'); alert('Para vender, primeiro entre ou crie sua conta — leva menos de 1 minuto.'); return; }
+  if (!perfil){ document.getElementById('area-verificacao').classList.remove('oculto'); document.getElementById('area-verificacao').scrollIntoView({ behavior:'smooth' }); return; }
+  document.getElementById('area-vender').classList.toggle('oculto');
+});
+document.getElementById('btn-verificar').addEventListener('click', function(){
+  if (!usuario){ alert('Entre na sua conta primeiro.'); return; }
+  var nome = document.getElementById('vrf-nome').value.trim();
+  var f = document.getElementById('vrf-selfie').files && document.getElementById('vrf-selfie').files[0];
+  if (nome.split(' ').length < 2){ alert('Coloque seu nome completo (nome e sobrenome).'); return; }
+  if (!f){ alert('Tire a selfie para continuar — é a foto do seu rosto, na hora.'); return; }
+  var btn = this; btn.disabled = true; btn.textContent = 'Enviando…';
+  var caminho = usuario.id + '/selfie-' + Date.now() + '.jpg';
+  sb.storage.from('documentos').upload(caminho, f, { contentType: f.type || 'image/jpeg' }).then(function(up){
+    if (up.error) throw up.error;
+    return sb.from('vendedores').insert({ user_id: usuario.id, nome_completo: nome, selfie_path: caminho });
+  }).then(function(r){
+    if (r.error) throw r.error;
+    perfil = { nome_completo: nome, selfie_path: caminho };
+    document.getElementById('vrf-ok').style.display = '';
+    btn.textContent = 'Verificado ✅';
+    atualizarTela();
+    document.getElementById('area-vender').classList.remove('oculto');
+  }).catch(function(){ alert('Não consegui enviar agora. Tente de novo.'); btn.disabled = false; btn.textContent = 'Enviar e liberar meus anúncios'; });
+});
+document.getElementById('btn-entrar').addEventListener('click', function(){
+  var email = document.getElementById('l-email').value.trim();
+  var senha = document.getElementById('l-senha').value;
+  if (!email || !senha){ alert('Preencha e-mail e senha.'); return; }
+  sb.auth.signInWithPassword({ email: email, password: senha }).then(function(r){
+    if (r.error){ alert('Não consegui entrar. Confira e-mail e senha — ou crie sua conta.'); return; }
+    usuario = r.data.user;
+    carregarPerfil().then(function(){
+      atualizarTela();
+      if (perfil) document.getElementById('area-vender').classList.remove('oculto');
+      else document.getElementById('area-verificacao').classList.remove('oculto');
+    });
+  });
+});
+document.getElementById('btn-cadastrar').addEventListener('click', function(){
+  var email = document.getElementById('l-email').value.trim();
+  var senha = document.getElementById('l-senha').value;
+  if (!email || senha.length < 6){ alert('Use um e-mail válido e uma senha com pelo menos 6 caracteres.'); return; }
+  sb.auth.signUp({ email: email, password: senha }).then(function(r){
+    if (r.error){ alert('Não consegui criar a conta agora: ' + r.error.message); return; }
+    if (r.data.session){ usuario = r.data.user; atualizarTela(); document.getElementById('area-verificacao').classList.remove('oculto'); }
+    else { alert('Conta criada! Se pedirmos confirmação, veja seu e-mail e depois toque em Entrar.'); }
+  });
+});
+document.getElementById('btn-sair').addEventListener('click', function(){
+  sb.auth.signOut().then(function(){ usuario = null; perfil = null; atualizarTela(); });
+});
+document.getElementById('btn-publicar').addEventListener('click', function(){
+  if (!usuario){ alert('Entre na sua conta para anunciar.'); return; }
+  if (!perfil){ alert('Antes de anunciar, faça a verificação de segurança (nome completo + selfie).'); document.getElementById('area-verificacao').classList.remove('oculto'); return; }
+  var titulo = document.getElementById('v-titulo').value.trim();
+  var preco = parseFloat(document.getElementById('v-preco').value);
+  var whats = document.getElementById('v-whats').value.replace(/\D/g,'');
+  if (!titulo || !(preco >= 0) || whats.length < 10){ alert('Confira o título, o preço e seu WhatsApp.'); return; }
+  if (whats.length <= 11) whats = '55' + whats;
+  var btn = this; btn.disabled = true; btn.textContent = 'Publicando…';
+  var dados = { user_id: usuario.id, titulo: titulo, preco: preco, condicao: document.getElementById('v-condicao').value, descricao: document.getElementById('v-desc').value.trim() || null, whatsapp: whats, ativo: true };
+  var f = document.getElementById('v-foto').files && document.getElementById('v-foto').files[0];
+  var subir = f ? (function(){
+    var nome = 'marketplace/' + Date.now() + '-' + Math.random().toString(36).slice(2,8) + '.jpg';
+    return sb.storage.from('fotos').upload(nome, f, { contentType: f.type || 'image/jpeg' }).then(function(up){
+      if (up.error) throw up.error;
+      dados.foto_url = sb.storage.from('fotos').getPublicUrl(nome).data.publicUrl;
+    });
+  })() : Promise.resolve();
+  subir.then(function(){ return sb.from('produtos').insert(dados); }).then(function(r){
+    if (r.error) throw r.error;
+    document.getElementById('v-ok').style.display = '';
+    ['v-titulo','v-preco','v-desc','v-whats','v-foto'].forEach(function(id){ document.getElementById(id).value = ''; });
+    btn.disabled = false; btn.textContent = 'Publicar anúncio';
+    carregarProdutos(); carregarMeus();
+  }).catch(function(){ alert('Não consegui publicar agora. Tente de novo.'); btn.disabled = false; btn.textContent = 'Publicar anúncio'; });
+});
+
+if (sb){
+  sb.auth.getSession().then(function(r){ usuario = r.data.session ? r.data.session.user : null; carregarPerfil().then(atualizarTela); });
+  carregarProdutos();
+}
+</script>
+</body>
+</html>
