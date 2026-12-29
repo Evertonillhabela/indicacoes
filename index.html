@@ -26,6 +26,7 @@
   .slide .legenda { position:absolute; left:0; right:0; bottom:0; padding:38px 18px 14px; background:linear-gradient(transparent, rgba(4,20,28,.88)); font-size:15px; font-weight:600; }
   .slide .legenda small { display:block; font-weight:400; opacity:.85; font-size:13px; }
   .slide .exclusivo { position:absolute; top:12px; left:12px; background:#d4af37; color:#0b1d26; font-weight:700; font-size:12px; padding:5px 12px; border-radius:999px; text-transform:uppercase; }
+  .btn-som { position:absolute; top:12px; right:12px; z-index:5; background:rgba(11,28,36,.85); color:#ffd94d; border:1px solid #d4af37; font-weight:700; font-size:14px; padding:9px 14px; border-radius:999px; cursor:pointer; }
   .dots { position:absolute; right:14px; bottom:14px; display:flex; gap:6px; z-index:3; }
   .dots span { width:9px; height:9px; border-radius:50%; background:rgba(255,255,255,.45); }
   .dots span.ativo { background:#d4af37; }
@@ -193,6 +194,24 @@ function linkInsta(v){
   return 'https://www.instagram.com/' + v.replace('@','') + '/';
 }
 
+var MUSICAS = [
+  { chave:'Alok', arquivo:'musica-alok.mp3', nome:'Hear Me Now — Alok' },
+  { chave:'Natanzinho', arquivo:'musica-natanzinho.mp3', nome:'Sonho de Amor — Natanzinho Lima' },
+  { chave:'João Gomes', arquivo:'musica-joaogomes.mp3', nome:'Meu Pedaço de Pecado — João Gomes' },
+  { chave:'Zezé', arquivo:'musica-zeze.mp3', nome:'Sem Medo de Ser Feliz — Zezé Di Camargo & Luciano' },
+  { chave:'Veigh', arquivo:'musica-veigh.mp3', nome:'Ballena — Veigh e parceiros' },
+  { chave:'Pablo', arquivo:'musica-pablo.mp3', nome:'Tomara — Pablo' },
+  { chave:'Sorriso', arquivo:'musica-sorriso.mp3', nome:'1 Metro e 65 — Sorriso Maroto' },
+  { chave:'Gusttavo', arquivo:'musica-gusttavo.mp3', nome:'Ficha Limpa — Gusttavo Lima' }
+];
+var audioPortal = null;
+var somLigado = false;
+function musicaDoSlide(s){
+  if (!s || !s.titulo) return null;
+  for (var i = 0; i < MUSICAS.length; i++){ if (s.titulo.indexOf(MUSICAS[i].chave) >= 0) return MUSICAS[i]; }
+  return null;
+}
+
 function montarSlider(sliders){
   var box = document.getElementById('slider');
   var dotsBox = document.getElementById('dots');
@@ -207,7 +226,8 @@ function montarSlider(sliders){
       ? '<video src="' + esc(s.imagem_url) + '" autoplay muted loop playsinline></video>'
       : '<img src="' + esc(s.imagem_url) + '" alt="' + esc(s.titulo||'') + '">';
     if (s.exclusivo) inner += '<span class="exclusivo">Destaque exclusivo</span>';
-    inner += '<div class="legenda">' + esc(s.titulo||'') + (s.subtitulo ? '<small>' + esc(s.subtitulo) + '</small>' : '') + '</div>';
+    var mus = musicaDoSlide(s);
+    inner += '<div class="legenda">' + esc(s.titulo||'') + (s.subtitulo ? '<small>' + esc(s.subtitulo) + '</small>' : '') + (mus ? '<small>🎵 ' + esc(mus.nome) + '</small>' : '') + '</div>';
     if (s.link){ inner = '<a href="' + esc(s.link) + '" style="color:inherit;text-decoration:none;">' + inner + '</a>'; }
     div.innerHTML = inner;
     box.insertBefore(div, dotsBox);
@@ -215,16 +235,48 @@ function montarSlider(sliders){
     if (i === 0) d.className = 'ativo';
     dotsBox.appendChild(d);
   });
+
+  if (!audioPortal){ audioPortal = new Audio(); audioPortal.preload = 'auto'; }
+  var btnSom = document.createElement('button');
+  btnSom.className = 'btn-som';
+  btnSom.type = 'button';
+  btnSom.textContent = '🔇 Ouvir as músicas';
+  box.appendChild(btnSom);
+
   var slides = box.querySelectorAll('.slide');
   var dots = dotsBox.querySelectorAll('span');
   var atual = 0;
-  if (slides.length > 1){
-    setInterval(function(){
+  var timer = null;
+
+  function tocarAtual(){
+    var m = musicaDoSlide(sliders[atual]);
+    if (somLigado && m){
+      if (!audioPortal.src || audioPortal.src.indexOf(m.arquivo) < 0) audioPortal.src = m.arquivo;
+      audioPortal.currentTime = 0;
+      var p = audioPortal.play(); if (p && p.catch) p.catch(function(){});
+    } else if (audioPortal){ audioPortal.pause(); }
+  }
+  function duracaoAtual(){
+    return (somLigado && musicaDoSlide(sliders[atual])) ? 20000 : 4500;
+  }
+  function agendar(){
+    if (slides.length <= 1) return;
+    clearTimeout(timer);
+    timer = setTimeout(function(){
       slides[atual].classList.remove('ativo'); if (dots[atual]) dots[atual].classList.remove('ativo');
       atual = (atual + 1) % slides.length;
       slides[atual].classList.add('ativo'); if (dots[atual]) dots[atual].classList.add('ativo');
-    }, 4500);
+      tocarAtual();
+      agendar();
+    }, duracaoAtual());
   }
+  btnSom.addEventListener('click', function(){
+    somLigado = !somLigado;
+    btnSom.textContent = somLigado ? '🔊 Música ligada' : '🔇 Ouvir as músicas';
+    tocarAtual();
+    agendar();
+  });
+  agendar();
 }
 
 function cartao(a){
