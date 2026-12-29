@@ -93,9 +93,9 @@
     <p class="vagas" id="vagas-gratis">🎁 Os 30 primeiros clientes cadastrados anunciam de GRAÇA!</p>
     <div class="planos">
       <div class="plano destaque"><h3>🎁 Lançamento</h3><div class="preco">GRÁTIS</div><p>Para os 30 primeiros clientes que se cadastrarem. Garanta a sua vaga!</p><button class="btn btn-wa" type="button" onclick="escolherPlano('Grátis — primeiros 30')">Quero a vaga grátis</button></div>
-      <div class="plano"><h3>1 slider</h3><div class="preco">R$ 19,90</div><p>Sua foto rodando no topo do portal, com link pro seu WhatsApp.</p><button class="btn btn-wa" type="button" onclick="escolherPlano('1 slider — R$ 19,90')">Quero esse plano</button></div>
-      <div class="plano"><h3>2 sliders</h3><div class="preco">R$ 29,90</div><p>Duas fotos rodando no topo do portal, com link pro seu WhatsApp.</p><button class="btn btn-wa" type="button" onclick="escolherPlano('2 sliders — R$ 29,90')">Quero esse plano</button></div>
-      <div class="plano"><h3>3 sliders</h3><div class="preco">R$ 49,90</div><p>Três fotos rodando no topo do portal, presença máxima!</p><button class="btn btn-wa" type="button" onclick="escolherPlano('3 sliders — R$ 49,90')">Quero esse plano</button></div>
+      <div class="plano"><h3>1 slider</h3><div class="preco">R$ 19,90</div><p>Sua foto rodando no topo do portal, com link pro seu WhatsApp.</p><button class="btn btn-wa" type="button" onclick="escolherPlano('1 slider — R$ 19,90')">Quero esse plano</button><a class="btn btn-cat" href="https://mpago.la/1nZGhUh" target="_blank" rel="noopener">💳 Pagar agora no Pix ou cartão</a></div>
+      <div class="plano"><h3>2 sliders</h3><div class="preco">R$ 29,90</div><p>Duas fotos rodando no topo do portal, com link pro seu WhatsApp.</p><button class="btn btn-wa" type="button" onclick="escolherPlano('2 sliders — R$ 29,90')">Quero esse plano</button><a class="btn btn-cat" href="https://mpago.la/2g9AJVy" target="_blank" rel="noopener">💳 Pagar agora no Pix ou cartão</a></div>
+      <div class="plano"><h3>3 sliders</h3><div class="preco">R$ 49,90</div><p>Três fotos rodando no topo do portal, presença máxima!</p><button class="btn btn-wa" type="button" onclick="escolherPlano('3 sliders — R$ 49,90')">Quero esse plano</button><a class="btn btn-cat" href="https://mpago.la/2RkdqSZ" target="_blank" rel="noopener">💳 Pagar agora no Pix ou cartão</a></div>
     </div>
 
     <h2 class="secao" id="cadastro">⭐ Cadastre-se e siga o portal</h2>
@@ -392,7 +392,10 @@ document.getElementById('form-cadastro').addEventListener('submit', function(ev)
   if (whats.length <= 11) whats = '55' + whats;
   sb.from('interessados').insert({ nome: nome, whatsapp: whats, negocio: negocio || null, plano: plano }).then(function(r){
     if (r.error) throw r.error;
-    document.getElementById('c-ok').style.display = '';
+    var okBox = document.getElementById('c-ok');
+    okBox.style.display = '';
+    var linksPag = { '1 slider — R$ 19,90': 'https://mpago.la/1nZGhUh', '2 sliders — R$ 29,90': 'https://mpago.la/2g9AJVy', '3 sliders — R$ 49,90': 'https://mpago.la/2RkdqSZ' };
+    if (linksPag[plano]) okBox.innerHTML = '✅ Cadastro recebido! Para garantir seu plano, pague agora: <a href="' + linksPag[plano] + '" target="_blank" rel="noopener"><strong>💳 Pagar no Pix ou cartão</strong></a>. Depois do pagamento, o Everton libera seu anúncio.';
     btn.textContent = 'Cadastrado ✅';
     var msg = 'Olá, Everton! Fiz meu cadastro no portal. Nome: ' + nome + (negocio ? ' • Negócio: ' + negocio : '') + ' • Plano: ' + plano;
     window.open('https://wa.me/5535998874173?text=' + encodeURIComponent(msg), '_blank');
