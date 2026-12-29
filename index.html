@@ -12,6 +12,14 @@
   .slide { position:absolute; inset:0; opacity:0; transition:opacity 1.2s ease; }
   .slide.ativo { opacity:1; }
   .slide img, .slide video { width:100%; height:100%; object-fit:cover; display:block; }
+  .planos { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  @media (max-width:560px){ .planos { grid-template-columns:1fr; } }
+  .plano { background:#12232c; border:1px solid #274b59; border-radius:16px; padding:18px; text-align:center; }
+  .plano.destaque { border-color:#d4af37; }
+  .plano h3 { margin:0 0 4px; font-size:17px; }
+  .plano .preco { font-size:28px; font-weight:800; color:#d4af37; margin:6px 0; }
+  .plano p { color:#bcd3da; font-size:14px; margin:4px 0 12px; }
+  .vagas { text-align:center; color:#7ee2a8; font-weight:700; margin:0 0 14px; }
   .noticia .quando { color:#d4af37; font-weight:700; font-size:14px; }
   .noticia .onde { color:#bcd3da; font-size:13px; margin:2px 0 8px; }
   .noticia .resumo { white-space:pre-line; }
@@ -75,6 +83,41 @@
   <div class="wrap" id="noticias-wrap" style="padding-top:0;display:none;">
     <h2 class="secao">📰 Notícias e eventos</h2>
     <div id="noticias"></div>
+  </div>
+
+  <div class="wrap" id="planos-wrap" style="padding-top:0;">
+    <h2 class="secao">🚀 Anuncie no portal — planos</h2>
+    <p class="vagas" id="vagas-gratis">🎁 Os 30 primeiros clientes cadastrados anunciam de GRAÇA!</p>
+    <div class="planos">
+      <div class="plano destaque"><h3>🎁 Lançamento</h3><div class="preco">GRÁTIS</div><p>Para os 30 primeiros clientes que se cadastrarem. Garanta a sua vaga!</p><button class="btn btn-wa" type="button" onclick="escolherPlano('Grátis — primeiros 30')">Quero a vaga grátis</button></div>
+      <div class="plano"><h3>1 slider</h3><div class="preco">R$ 19,90</div><p>Sua foto rodando no topo do portal, com link pro seu WhatsApp.</p><button class="btn btn-wa" type="button" onclick="escolherPlano('1 slider — R$ 19,90')">Quero esse plano</button></div>
+      <div class="plano"><h3>2 sliders</h3><div class="preco">R$ 29,90</div><p>Duas fotos rodando no topo do portal, com link pro seu WhatsApp.</p><button class="btn btn-wa" type="button" onclick="escolherPlano('2 sliders — R$ 29,90')">Quero esse plano</button></div>
+      <div class="plano"><h3>3 sliders</h3><div class="preco">R$ 49,90</div><p>Três fotos rodando no topo do portal, presença máxima!</p><button class="btn btn-wa" type="button" onclick="escolherPlano('3 sliders — R$ 49,90')">Quero esse plano</button></div>
+    </div>
+
+    <h2 class="secao" id="cadastro">⭐ Cadastre-se e siga o portal</h2>
+    <div class="anuncie">
+      <h3>Garanta sua vaga de cliente</h3>
+      <p>Cadastre-se para anunciar no portal e receber as novidades. Os 30 primeiros são grátis — depois, vale o plano escolhido. O Everton confirma tudo com você no WhatsApp.</p>
+      <form id="form-cadastro">
+        <label for="c-nome">Seu nome *</label>
+        <input id="c-nome" required maxlength="80" placeholder="Ex.: Maria da Pousada">
+        <label for="c-whats">Seu WhatsApp *</label>
+        <input id="c-whats" required maxlength="20" placeholder="Ex.: 12 99999-9999">
+        <label for="c-negocio">Nome do seu negócio</label>
+        <input id="c-negocio" maxlength="80" placeholder="Ex.: Pousada Vista Alegre">
+        <label for="c-plano">Plano que você quer</label>
+        <select id="c-plano">
+          <option>Grátis — primeiros 30</option>
+          <option>1 slider — R$ 19,90</option>
+          <option>2 sliders — R$ 29,90</option>
+          <option>3 sliders — R$ 49,90</option>
+          <option>Ainda não sei</option>
+        </select>
+        <button class="btn btn-wa" id="c-enviar" type="submit">Quero me cadastrar</button>
+        <p id="c-ok" style="display:none;color:#7ee2a8;font-weight:700;">✅ Cadastro recebido! O Everton vai te chamar no WhatsApp.</p>
+      </form>
+    </div>
   </div>
 
   <div class="wrap" style="padding-top:0;">
@@ -215,6 +258,8 @@ function montarAnuncios(anuncios){
     }
   });
   navH += '<a href="#noticias-wrap">📰 Notícias</a>';
+  navH += '<a href="#planos-wrap">🚀 Planos</a>';
+  navH += '<a href="marketplace.html">🛍️ Marketplace</a>';
   navH += '<a href="#anuncie">📣 Anuncie aqui</a>';
   nav.innerHTML = navH;
   cont.innerHTML = bodyH;
@@ -262,6 +307,42 @@ if (sb){
   montarSlider(FALLBACK_SLIDERS);
   montarAnuncios(FALLBACK_ANUNCIOS);
 }
+
+function escolherPlano(plano){
+  var sel = document.getElementById('c-plano');
+  for (var i = 0; i < sel.options.length; i++){ if (sel.options[i].text === plano) sel.selectedIndex = i; }
+  document.getElementById('cadastro').scrollIntoView({ behavior:'smooth' });
+}
+
+if (sb){
+  sb.rpc('vagas_gratis_restantes').then(function(r){
+    if (!r.error && typeof r.data === 'number'){
+      var el = document.getElementById('vagas-gratis');
+      el.textContent = r.data > 0 ? ('🎁 Os 30 primeiros clientes anunciam de GRAÇA — restam ' + r.data + ' vagas!') : '🎁 As 30 vagas grátis acabaram — escolha um plano abaixo!';
+    }
+  }).catch(function(){});
+}
+
+document.getElementById('form-cadastro').addEventListener('submit', function(ev){
+  ev.preventDefault();
+  var btn = document.getElementById('c-enviar');
+  btn.disabled = true; btn.textContent = 'Enviando…';
+  function falhar(msg){ alert(msg); btn.disabled = false; btn.textContent = 'Quero me cadastrar'; }
+  if (!sb){ falhar('Cadastro indisponível no momento. Fale com o Everton no WhatsApp (35) 99887-4173.'); return; }
+  var nome = document.getElementById('c-nome').value.trim();
+  var whats = document.getElementById('c-whats').value.replace(/\D/g,'');
+  var negocio = document.getElementById('c-negocio').value.trim();
+  var plano = document.getElementById('c-plano').value;
+  if (!nome || whats.length < 10){ falhar('Confira seu nome e seu WhatsApp, por favor.'); return; }
+  if (whats.length <= 11) whats = '55' + whats;
+  sb.from('interessados').insert({ nome: nome, whatsapp: whats, negocio: negocio || null, plano: plano }).then(function(r){
+    if (r.error) throw r.error;
+    document.getElementById('c-ok').style.display = '';
+    btn.textContent = 'Cadastrado ✅';
+    var msg = 'Olá, Everton! Fiz meu cadastro no portal. Nome: ' + nome + (negocio ? ' • Negócio: ' + negocio : '') + ' • Plano: ' + plano;
+    window.open('https://wa.me/5535998874173?text=' + encodeURIComponent(msg), '_blank');
+  }).catch(function(){ falhar('Não consegui enviar agora. Tente de novo em instantes.'); });
+});
 
 document.getElementById('form-anuncio').addEventListener('submit', function(ev){
   ev.preventDefault();
