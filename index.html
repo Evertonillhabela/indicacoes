@@ -12,6 +12,9 @@
   .slide { position:absolute; inset:0; opacity:0; transition:opacity 1.2s ease; }
   .slide.ativo { opacity:1; }
   .slide img, .slide video { width:100%; height:100%; object-fit:cover; display:block; }
+  .noticia .quando { color:#d4af37; font-weight:700; font-size:14px; }
+  .noticia .onde { color:#bcd3da; font-size:13px; margin:2px 0 8px; }
+  .noticia .resumo { white-space:pre-line; }
   .slide .legenda { position:absolute; left:0; right:0; bottom:0; padding:38px 18px 14px; background:linear-gradient(transparent, rgba(4,20,28,.88)); font-size:15px; font-weight:600; }
   .slide .legenda small { display:block; font-weight:400; opacity:.85; font-size:13px; }
   .slide .exclusivo { position:absolute; top:12px; left:12px; background:#d4af37; color:#0b1d26; font-weight:700; font-size:12px; padding:5px 12px; border-radius:999px; text-transform:uppercase; }
@@ -67,6 +70,11 @@
 
   <div class="wrap" id="conteudo">
     <p style="text-align:center;color:#bcd3da;padding:20px 0;">Carregando os anúncios…</p>
+  </div>
+
+  <div class="wrap" id="noticias-wrap" style="padding-top:0;display:none;">
+    <h2 class="secao">📰 Notícias e eventos</h2>
+    <div id="noticias"></div>
   </div>
 
   <div class="wrap" style="padding-top:0;">
@@ -206,6 +214,7 @@ function montarAnuncios(anuncios){
       bodyH += '<div class="card vazio"><h3>Em breve nesta página</h3><p class="desc">Quer aparecer aqui? Preencha o “Anuncie aqui” no final da página.</p><a class="btn btn-cat" href="#anuncie">Quero anunciar</a></div>';
     }
   });
+  navH += '<a href="#noticias-wrap">📰 Notícias</a>';
   navH += '<a href="#anuncie">📣 Anuncie aqui</a>';
   nav.innerHTML = navH;
   cont.innerHTML = bodyH;
@@ -218,14 +227,33 @@ var FALLBACK_ANUNCIOS = [
   {nome:'Johny Aton', categoria:'guia', descricao:'Guia nativo de Ilhabela: passeios guiados, praias, trilhas e cachoeiras. O Seu Guia Ilhabela.', whatsapp:'5512992586573', instagram:'https://www.instagram.com/oseuguiailhabela/'}
 ];
 
+function montarNoticias(noticias){
+  var wrap = document.getElementById('noticias-wrap');
+  var box = document.getElementById('noticias');
+  if (!noticias || !noticias.length){ wrap.style.display = 'none'; return; }
+  wrap.style.display = '';
+  box.innerHTML = noticias.map(function(n){
+    var h = '<article class="card noticia">';
+    if (n.foto_url) h += '<img src="' + esc(n.foto_url) + '" alt="">';
+    h += '<h3>' + esc(n.titulo) + '</h3>';
+    if (n.data_texto) h += '<p class="quando">🗓️ ' + esc(n.data_texto) + '</p>';
+    if (n.local) h += '<p class="onde">📍 ' + esc(n.local) + '</p>';
+    if (n.resumo) h += '<p class="desc resumo">' + esc(n.resumo) + '</p>';
+    if (n.link) h += '<div class="botoes"><a class="btn btn-insta" href="' + esc(n.link) + '" target="_blank" rel="noopener">Ver fonte oficial</a></div>';
+    return h + '</article>';
+  }).join('');
+}
+
 if (sb){
   Promise.all([
     sb.from('sliders').select('*').eq('ativo', true).order('ordem'),
-    sb.from('anuncios').select('*').eq('aprovado', true).order('ordem')
+    sb.from('anuncios').select('*').eq('aprovado', true).order('ordem'),
+    sb.from('noticias').select('*').eq('ativo', true).order('ordem')
   ]).then(function(res){
-    var sl = res[0].data, an = res[1].data;
+    var sl = res[0].data, an = res[1].data, nt = res[2].data;
     montarSlider(sl && sl.length ? sl : FALLBACK_SLIDERS);
     montarAnuncios(an && an.length ? an : FALLBACK_ANUNCIOS);
+    montarNoticias(nt || []);
   }).catch(function(){
     montarSlider(FALLBACK_SLIDERS);
     montarAnuncios(FALLBACK_ANUNCIOS);
