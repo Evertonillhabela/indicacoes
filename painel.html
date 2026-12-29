@@ -231,12 +231,20 @@ function carregarClientes(){
     if (!r.data.length){ box.innerHTML = '<p class="sub">Nenhum cliente cadastrado ainda. Divulgue a página de planos!</p>'; return; }
     box.innerHTML = r.data.map(function(c, i){
       var gratis = i < 30;
-      var h = '<div class="card"><h3>#' + (i+1) + ' ' + esc(c.nome) + ' ' + (gratis ? '<span class="selo selo-ok">GRÁTIS</span>' : '<span class="selo selo-pend">PAGANTE</span>') + '</h3>';
+      var pago = c.status_pagamento === 'pago';
+      var h = '<div class="card"><h3>#' + (i+1) + ' ' + esc(c.nome) + ' ' + (gratis ? '<span class="selo selo-ok">GRÁTIS</span>' : (pago ? '<span class="selo selo-ok">✅ PAGO</span>' : '<span class="selo selo-pend">⏳ AGUARDANDO PAGAMENTO</span>')) + '</h3>';
       h += '<p class="meta">' + (c.negocio ? esc(c.negocio) + ' • ' : '') + 'Plano: ' + esc(c.plano || '-') + '</p>';
       h += '<div class="acoes"><a class="btn btn-verde" target="_blank" rel="noopener" href="https://wa.me/' + esc(c.whatsapp || '') + '">Chamar no WhatsApp</a>';
+      if (!gratis) h += '<button class="btn" onclick="alternarPago(\'' + c.id + '\', ' + (!pago) + ')">' + (pago ? 'Desmarcar pago' : '✔ Marcar como pago') + '</button>';
       h += '<button class="btn btn-vermelho" onclick="excluirCliente(\'' + c.id + '\')">Excluir</button></div></div>';
       return h;
     }).join('');
+  });
+}
+function alternarPago(id, pago){
+  sb.from('interessados').update({ status_pagamento: pago ? 'pago' : 'aguardando' }).eq('id', id).then(function(r){
+    if (r.error){ alert('Não consegui atualizar agora.'); return; }
+    carregarClientes();
   });
 }
 function excluirCliente(id){
